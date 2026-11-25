@@ -119,6 +119,13 @@ interface AuctionDetail {
   pair?: string;
 }
 
+// SR4 Phase 4 (KI-5): positions are minted to the winning bidder at finalisation with _safeMint.
+const KI5_BID_NOTE =
+  'Position NFTs are minted with _safeMint when the auction is finalised. A contract bidder must implement ' +
+  'onERC721Received (IERC721Receiver), or finalisation reverts for everyone until the finalisation window ' +
+  'ends; claimExpiredAuction then returns the funds. Known issue KI-5: ' +
+  'https://github.com/JamieFrame/The-Gavel-Protocol/blob/main/docs/known-issues.md#ki-5--finalisation-can-be-blocked-by-a-party-that-cannot-receive-erc-721';
+
 export function registerFactoryTools(server: McpServer): void {
   // ── prepare_bid_calldata ─────────────────────────────────────────────────
   server.registerTool(
@@ -137,6 +144,8 @@ export function registerFactoryTools(server: McpServer): void {
         `Bidding on Gavel is a reverse auction: a LOWER repayment is a more ` +
         `competitive bid and a lower yield to you as lender. Each bid must ` +
         `undercut the current best by at least the auction's bid step.\n\n` +
+        `Position NFTs are minted with _safeMint at finalisation: a contract bidder must ` +
+        `implement onERC721Received, or finalisation reverts for everyone (known issue KI-5).\n\n` +
         REGULATORY_NOTICE,
       inputSchema: {
         auction_id: z.number().int().describe(`The auction to bid on.`),
@@ -277,6 +286,7 @@ export function registerFactoryTools(server: McpServer): void {
           your_apr_pct: yourAprPct === null ? null : Number(yourAprPct.toFixed(4)),
           duration_days: auction.duration_days ?? null,
           auction_ends_at: auction.auction_ends_at ?? null,
+          finalisation_note: KI5_BID_NOTE,
         },
         prerequisites,
         transaction: tx,
