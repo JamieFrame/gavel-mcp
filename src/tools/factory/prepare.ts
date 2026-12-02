@@ -121,9 +121,10 @@ interface AuctionDetail {
 
 // SR4 Phase 4 (KI-5): positions are minted to the winning bidder at finalisation with _safeMint.
 const KI5_BID_NOTE =
-  'Position NFTs are minted with _safeMint when the auction is finalised. A contract bidder must implement ' +
-  'onERC721Received (IERC721Receiver), or finalisation reverts for everyone until the finalisation window ' +
-  'ends; claimExpiredAuction then returns the funds. Known issue KI-5: ' +
+  'Position NFTs are minted with _safeMint when the auction is finalised. Finalisation succeeds only when ' +
+  'each contract recipient (the winning bidder or the borrower) implements onERC721Received (IERC721Receiver) ' +
+  'and accepts the position NFT; otherwise it reverts for every caller until the finalisation window ends, ' +
+  'and claimExpiredAuction then returns the funds. Known issue KI-5: ' +
   'https://github.com/JamieFrame/The-Gavel-Protocol/blob/main/docs/known-issues.md#ki-5--finalisation-can-be-blocked-by-a-party-that-cannot-receive-erc-721';
 
 export function registerFactoryTools(server: McpServer): void {
@@ -144,8 +145,9 @@ export function registerFactoryTools(server: McpServer): void {
         `Bidding on Gavel is a reverse auction: a LOWER repayment is a more ` +
         `competitive bid and a lower yield to you as lender. Each bid must ` +
         `undercut the current best by at least the auction's bid step.\n\n` +
-        `Position NFTs are minted with _safeMint at finalisation: a contract bidder must ` +
-        `implement onERC721Received, or finalisation reverts for everyone (known issue KI-5).\n\n` +
+        `Position NFTs are minted with _safeMint at finalisation: finalisation succeeds only ` +
+        `when each contract recipient implements onERC721Received and accepts the position ` +
+        `NFT; otherwise it reverts for every caller (known issue KI-5).\n\n` +
         REGULATORY_NOTICE,
       inputSchema: {
         auction_id: z.number().int().describe(`The auction to bid on.`),
